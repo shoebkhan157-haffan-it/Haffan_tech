@@ -7,6 +7,7 @@
 <meta name="claude:search" content="Company website for Haffan Tech, an enterprise application engineering and modernization consultancy. Visitors browse services for OutSystems, Mendix, application modernization and AI, a technology lab with interactive demos, insights articles and a contact page. Dark navy design with blue and cyan accents. Also described as an IT consulting or software services company site.">
 <meta name="description" content="Enterprise application engineering and modernization partner. OutSystems architecture and performance, Mendix consulting, legacy modernization, mobile, cloud and enterprise AI.">
 <meta name="theme-color" content="#050b1c">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='8' fill='%230d1b3d' stroke='%232b6cff'/%3E%3Cpath d='M10 8v16M22 8v16' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M10 16h12' stroke='%2322d3ee' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%232b6cff' stroke='%2322d3ee' stroke-width='1.4'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Modernize. Optimize. Build What's Next.">
 <meta property="og:description" content="Architecture, modernization, performance engineering and AI for complex enterprise applications.">
@@ -379,6 +380,7 @@ footer,.site-ft{border-top:1px solid transparent;border-image:linear-gradient(90
 (function(){
 'use strict';
 var COMPANY='Haffan Tech';
+var FORM_ENDPOINT='', CONTACT_EMAIL='info@haffantech.com', CONTACT_BCC='mshoebkhan86@gmail.com'; /* Contact form: set FORM_ENDPOINT to a form service URL (e.g. Formspree) to receive submissions, or set CONTACT_EMAIL to open the visitor's email app with the request filled in. */
 var SHOW_CASES=false; /* set to true, and restore the two commented menu links in the HTML above, to bring Case Studies back */
 var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 var $=function(s,r){return (r||document).querySelector(s)};
@@ -644,7 +646,7 @@ function contactForm(){
   var tech=['OutSystems','Mendix','.NET','PHP','React','Flutter','React Native','Legacy Application','Other'];
   var ch=['Architecture','Performance','Technical Debt','Refactoring','Security','Modernization','AI','Mobile','Integration','Other'];
   var opt=function(a){return '<option value="">Select</option>'+a.map(function(x){return '<option>'+x+'</option>'}).join('')};
-  return '<form class="form" data-demo="form" novalidate><div class="r2"><label>Name<input name="name" autocomplete="name" required><span class="err" data-e="name"></span></label><label>Company<input name="company" autocomplete="organization"></label></div>'+
+  return '<form class="form" data-demo="form" novalidate><input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0"><div class="r2"><label>Name<input name="name" autocomplete="name" required><span class="err" data-e="name"></span></label><label>Company<input name="company" autocomplete="organization"></label></div>'+
   '<div class="r2"><label>Email<input name="email" type="email" autocomplete="email" required><span class="err" data-e="email"></span></label><label>Phone<input name="phone" type="tel" autocomplete="tel"></label></div>'+
   '<div class="r2"><label>Technology<select name="tech">'+opt(tech)+'</select></label><label>Application size<select name="size"><option value="">Select</option><option>Small (a few screens or modules)</option><option>Medium (one business domain)</option><option>Large (multiple applications)</option><option>Not sure</option></select></label></div>'+
   '<label>Main challenge<select name="challenge">'+opt(ch)+'</select></label><label>Message<textarea name="message" placeholder="What is the application, and what is going wrong?"></textarea></label>'+
@@ -885,7 +887,10 @@ D.form=function(el){
     $('[data-e=name]',el).textContent='';$('[data-e=email]',el).textContent='';
     if(!n){$('[data-e=name]',el).textContent='Enter your name.';bad=true}
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){$('[data-e=email]',el).textContent='Enter a valid email address.';bad=true}
-    if(bad)return;ok.hidden=false;ok.innerHTML='<b>Request received (prototype).</b><br>This prototype does not send data. Connect the form to your email service or CRM before launch.';el.reset();ok.scrollIntoView({block:'nearest'});
+    if(bad)return;if(el.elements.website&&el.elements.website.value)return;var data={},keys=['name','company','email','phone','tech','size','challenge','message'],btn=$('button[type=submit]',el);keys.forEach(function(k){data[k]=(el.elements[k].value||'').trim()});data._subject='New assessment request: '+n;data._template='table';var show=function(h){ok.hidden=false;ok.innerHTML=h;ok.scrollIntoView({block:'nearest'})};
+    if(FORM_ENDPOINT){btn.disabled=true;fetch(FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)}).then(function(r){if(!r.ok)throw new Error('failed');show('<b>Thank you.</b><br>Your request has been sent. We will get back to you soon.');el.reset()}).catch(function(){show('<b>Something went wrong.</b><br>Please try again in a moment'+(CONTACT_EMAIL?' or email us at '+CONTACT_EMAIL:'')+'.')}).then(function(){btn.disabled=false});return}
+    if(CONTACT_EMAIL){var body=keys.map(function(k){return k.charAt(0).toUpperCase()+k.slice(1)+': '+data[k]}).join('\n');location.href='mailto:'+CONTACT_EMAIL+'?'+(CONTACT_BCC?'bcc='+encodeURIComponent(CONTACT_BCC)+'&':'')+'subject='+encodeURIComponent('Assessment request from '+n)+'&body='+encodeURIComponent(body);show('<b>Almost done.</b><br>Your email app should open with the request ready to send. If it does not, write to '+CONTACT_EMAIL+'.');return}
+    show('<b>Form not connected yet.</b><br>Your details were not sent. Set FORM_ENDPOINT or CONTACT_EMAIL in the page script to start receiving requests.');
   });
 };
 
